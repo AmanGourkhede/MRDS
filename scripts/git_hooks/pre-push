@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# pre-push hook — runs the regression check before any push that modifies
+# files under prompts/.
+#
+# Install:  python scripts/install_hooks.py
+# Skip:     git push --no-verify
+#
+# Exit behaviour:
+#   PASS (0)     → push proceeds
+#   WARN (1)     → push proceeds with a warning printed
+#   CRITICAL (2) → push is BLOCKED (set MRDS_BLOCK_ON_WARN=1 to also block WARN)
+
+set -euo pipefail
+
+REMOTE="$1"
+URL="$2"
+
+# ── Check whether any prompt files are being pushed ───────────────────────
+CHANGED_PROMPTS=0
+while IFS=' ' read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
+    # Empty sha = branch deletion; skip
+    if [ "$LOCAL_SHA" = "0000000000000000000000000000000000000000" ]; then
+        continue
+    fi
+
+    # Compare against the remote sha (or empty tree if new branch)
+    BASE="${REMOTE_SHA:-4b825dc642cb6eb9a060e54bf8d69288fbee4904}"
+    if git diff --name-only "$BASE" "$LOCAL_SHA" 2>/dev/null | grep -q "^prompts/"; then
+        CHANGED_PROMPTS=1
+        break
+    fi
+done
+
+if [ "$CHANGED_PROMPTS" -eq 0 ]; then
+    echo "[mrds] No prompt files changed — skipping regression check."
+    exit 0
+fi
+
+# ── Run the eval pipeline ─────────────────────────────────────────────────
+echo ""
+echo "╔══════════════════════════════════════════════════════╗"
+echo "║   Model Regression Check (pre-push hook)            ║"
+echo "╚══════════════════════════════════════════════════════╝"
+echo ""
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+# Find Python (try common names in order)
+PYTHON=""
+for candidate in python3 python py; do
+    if command -v "$candidate" &>/dev/null; then
+        PYTHON="$candidate"
+        break
+    fi
+done
+
+if [ -z "$PYTHON" ]; then
+    echo "[mrds] ERROR: Python not found. Install Python 3.11+ and retry."
+    exit 1
+fi
+
+# Run with a quick sample limit for speed (override with MRDS_FULL_EVAL=1)
+LIMIT_FLAG="--limit 20 --no-judge --no-embeddings"
+if [ "${MRDS_FULL_EVAL:-0}" = "1" ]; then
+    LIMIT_FLAG=""
+    echo "[mrds] MRDS_FULL_EVAL=1 — running full eval with all scoring signals."
+fi
+
+cd "$PROJECT_ROOT"
+set +e
+"$PYTHON" scripts/run_eval.py $LIMIT_FLAG
+EXIT_CODE=$?
+set -e
+
+echo ""
+case $EXIT_CODE in
+  0)
+    echo "✅  [mrds] PASS — regression check passed. Push proceeding."
+    exit 0
+    ;;
+  1)
+    echo "⚠️   [mrds] WARN — minor regression detected."
+    if [ "${MRDS_BLOCK_ON_WARN:-0}" = "1" ]; then
+        echo "      MRDS_BLOCK_ON_WARN=1 is set — push BLOCKED."
+        echo "      Review the report in reports/ and fix regressions, or unset the flag."
+        exit 1
+    else
+        echo "      Push proceeding. Review the report in reports/."
+        exit 0
+    fi
+    ;;
+  2)
+    echo "🔴  [mrds] CRITICAL — significant regression detected."
+    echo "      Push BLOCKED. Review the regression report in reports/."
+    echo "      To bypass (not recommended): git push --no-verify"
+    exit 1
+    ;;
+  *)
+    echo "💥  [mrds] ERROR — eval pipeline failed (exit $EXIT_CODE)."
+    echo "      Check that Ollama is running: ollama serve"
+    echo "      To bypass: git push --no-verify"
+    exit 1
+    ;;
+esac

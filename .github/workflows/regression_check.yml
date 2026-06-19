@@ -1,0 +1,136 @@
+# Model Regression Check — runs when prompt files change.
+#
+# Trigger conditions:
+#   1. Push to main/master that modifies anything under prompts/
+#   2. Manual dispatch (workflow_dispatch) — useful for scheduled sweeps
+#      or re-running after a model upgrade
+#
+# Requires a self-hosted runner with Ollama installed, OR the Ollama
+# service defined in the `services` block below (GitHub-hosted runners
+# don't have GPUs, so this will be slow but functional on CPU).
+#
+# Required repository secrets:
+#   SLACK_WEBHOOK_URL  — optional; omit to disable Slack alerting
+#
+# Outputs:
+#   HTML report uploaded as a GitHub Actions artifact (7-day retention)
+
+name: Model Regression Check
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "prompts/**"
+      - "src/classifier/**"
+      - "src/schemas/**"
+
+  workflow_dispatch:
+    inputs:
+      prompt_path:
+        description: "Path to prompt YAML (default: prompts/v1/email_classifier.yaml)"
+        required: false
+        default: "prompts/v1/email_classifier.yaml"
+      sample_limit:
+        description: "Cap number of samples (leave empty for full dataset)"
+        required: false
+        default: ""
+      disable_judge:
+        description: "Disable LLM judge scoring (faster)"
+        type: boolean
+        default: false
+
+env:
+  OLLAMA_BASE_URL: http://localhost:11434
+  OLLAMA_MODEL: llama3
+  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+  EVAL_WARN_DELTA: "0.03"
+  EVAL_CRITICAL_DELTA: "0.08"
+
+jobs:
+  regression-check:
+    # ── Option A: use a self-hosted runner with a local GPU / Ollama ──────
+    # runs-on: self-hosted
+    #
+    # ── Option B: GitHub-hosted runner (CPU only — expect ~5 min/sample) ─
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── Install Ollama on the runner ───────────────────────────────────
+      # Remove this step if using a self-hosted runner that already has Ollama.
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve &
+          sleep 5          # give the server time to start
+          ollama pull ${{ env.OLLAMA_MODEL }}
+
+      # ── Python environment ─────────────────────────────────────────────
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -e ".[eval]"
+
+      # ── Run unit tests first — fail fast before touching Ollama ───────
+      - name: Unit tests
+        run: python -m pytest tests/ -v --tb=short
+
+      # ── Eval pipeline ──────────────────────────────────────────────────
+      - name: Determine eval arguments
+        id: args
+        run: |
+          PROMPT="${{ github.event.inputs.prompt_path || 'prompts/v1/email_classifier.yaml' }}"
+          LIMIT="${{ github.event.inputs.sample_limit }}"
+          JUDGE_FLAG="${{ github.event.inputs.disable_judge == 'true' && '--no-judge' || '' }}"
+          LIMIT_FLAG=""
+          if [ -n "$LIMIT" ]; then LIMIT_FLAG="--limit $LIMIT"; fi
+          echo "prompt=$PROMPT"       >> $GITHUB_OUTPUT
+          echo "extra=$LIMIT_FLAG $JUDGE_FLAG" >> $GITHUB_OUTPUT
+
+      - name: Run regression check
+        id: eval
+        run: |
+          python scripts/run_eval.py \
+            --prompt "${{ steps.args.outputs.prompt }}" \
+            ${{ steps.args.outputs.extra }}
+        # exit 0 = PASS, 1 = WARN (continue), 2 = CRITICAL (fail the job)
+        continue-on-error: true
+
+      - name: Set job status from eval exit code
+        run: |
+          EXIT=${{ steps.eval.outputs.exitCode || steps.eval.outcome == 'failure' && '2' || '0' }}
+          echo "Eval exit code: $EXIT"
+          # CRITICAL = hard failure; WARN = soft warning, don't block merges
+          if [ "${{ steps.eval.outcome }}" = "failure" ]; then
+            echo "::error ::Regression check returned CRITICAL status"
+            exit 2
+          fi
+
+      # ── Upload HTML report as artifact ────────────────────────────────
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-${{ github.sha }}
+          path: reports/
+          retention-days: 7
+
+      # ── Post summary to GitHub step summary ──────────────────────────
+      - name: Write job summary
+        if: always()
+        run: |
+          echo "## 🤖 Regression Check Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| Commit | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Prompt | \`${{ steps.args.outputs.prompt }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Model | \`${{ env.OLLAMA_MODEL }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Report | See artifacts above |" >> $GITHUB_STEP_SUMMARY

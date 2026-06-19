@@ -1,0 +1,62 @@
+# Docker Compose for the regression detection pipeline.
+#
+# Usage:
+#   docker compose -f docker/docker-compose.yml up --build
+#
+# The `eval` service runs the pipeline against the golden dataset and exits.
+# Ollama is expected to be running on the HOST machine (not in a container).
+#
+# Host networking by OS:
+#   Mac / Windows : host.docker.internal resolves to the host automatically.
+#   Linux         : Uncomment the `network_mode: host` block below and
+#                   change OLLAMA_BASE_URL to http://localhost:11434.
+#
+# To add Ollama as a service instead (no GPU passthrough):
+#   Uncomment the `ollama` service block at the bottom. Note this runs
+#   Ollama on CPU only — inference will be slow.
+
+services:
+  eval:
+    build:
+      context: ..          # project root
+      dockerfile: docker/Dockerfile
+    image: model-regression-detection:latest
+    container_name: mrds-eval
+
+    environment:
+      # ── Mac / Windows (host.docker.internal resolves automatically) ──
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      EVAL_WARN_DELTA: ${EVAL_WARN_DELTA:-0.03}
+      EVAL_CRITICAL_DELTA: ${EVAL_CRITICAL_DELTA:-0.08}
+
+    volumes:
+      # Persist eval run history across container restarts
+      - ../data/runs:/app/data/runs
+      # Output HTML reports to the host
+      - ../reports:/app/reports
+
+    # The pipeline exits 0/1/2; Compose surfaces the code to the host shell
+    restart: "no"
+
+    # ── Linux: uncomment this block and remove OLLAMA_BASE_URL above ──
+    # network_mode: host
+    # environment:
+    #   OLLAMA_BASE_URL: http://localhost:11434
+
+  # ── Optional: run Ollama as a container (CPU only) ────────────────────
+  # Uncomment if you don't have Ollama installed on the host.
+  # GPU passthrough requires additional Docker runtime config (nvidia-docker).
+  #
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: mrds-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  #   restart: unless-stopped
+  #
+  # volumes:
+  #   ollama-data:

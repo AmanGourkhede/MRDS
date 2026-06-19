@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eval Report — {{ run.prompt_name }} v{{ run.prompt_version }}</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #232636;
+      --border: #2e3148;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --pass: #22c55e;
+      --warn: #f59e0b;
+      --critical: #ef4444;
+      --info: #3b82f6;
+      --accent: #818cf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+    }
+    a { color: var(--accent); }
+    h1 { font-size: 1.6rem; font-weight: 700; }
+    h2 { font-size: 1.1rem; font-weight: 600; color: var(--text-muted);
+         text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1rem; }
+    .header {
+      display: flex; align-items: center; gap: 1.2rem;
+      padding: 1.5rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .35rem .9rem;
+      border-radius: 999px;
+      font-size: .85rem; font-weight: 700; letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .badge-pass     { background: rgba(34,197,94,.15);  color: var(--pass); }
+    .badge-warn     { background: rgba(245,158,11,.15); color: var(--warn); }
+    .badge-critical { background: rgba(239,68,68,.15);  color: var(--critical); }
+    .badge-error    { background: rgba(239,68,68,.15);  color: var(--critical); }
+    .meta { font-size: .82rem; color: var(--text-muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+    }
+    .card-label { font-size: .75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; }
+    .card-value { font-size: 1.6rem; font-weight: 700; margin-top: .2rem; }
+    .card-sub   { font-size: .8rem;  color: var(--text-muted); margin-top: .15rem; }
+    .positive { color: var(--pass); }
+    .negative { color: var(--critical); }
+    .neutral  { color: var(--text-muted); }
+
+    section { margin-bottom: 2rem; }
+    .chart-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      height: 260px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    th {
+      text-align: left;
+      padding: .6rem .8rem;
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: .55rem .8rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .tag {
+      display: inline-block;
+      padding: .1rem .45rem;
+      border-radius: 4px;
+      font-size: .72rem;
+      background: var(--surface2);
+      color: var(--text-muted);
+      margin: .1rem .1rem 0 0;
+    }
+    .pill {
+      display: inline-block;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .pill-pass     { background: rgba(34,197,94,.12);  color: var(--pass);  }
+    .pill-fail     { background: rgba(239,68,68,.12);  color: var(--critical); }
+    .pill-warn     { background: rgba(245,158,11,.12); color: var(--warn);  }
+    .diff-positive { color: var(--pass); font-weight: 600; }
+    .diff-negative { color: var(--critical); font-weight: 600; }
+
+    .drift-banner {
+      display: flex; align-items: center; gap: .75rem;
+      background: rgba(245,158,11,.08);
+      border: 1px solid rgba(245,158,11,.3);
+      border-radius: 8px;
+      padding: .9rem 1.2rem;
+      margin-bottom: 1.5rem;
+      font-size: .9rem;
+    }
+    .no-data { text-align: center; color: var(--text-muted); padding: 2rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: .78rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────────── -->
+<div class="header">
+  <div>
+    <h1>{{ run.prompt_name }} &nbsp;<span style="color:var(--text-muted);font-weight:400">v{{ run.prompt_version }}</span></h1>
+    <div class="meta" style="margin-top:.4rem">
+      Run <code>{{ run.run_id[:8] }}</code> &nbsp;·&nbsp;
+      Model <code>{{ run.model }}</code> &nbsp;·&nbsp;
+      Dataset <code>v{{ run.dataset_version }}</code> &nbsp;·&nbsp;
+      {{ run.started_at.strftime("%Y-%m-%d %H:%M UTC") if run.started_at else "—" }}
+    </div>
+  </div>
+  <div style="margin-left:auto">
+    <span class="badge badge-{{ comparison.status.value }}">{{ comparison.status.value }}</span>
+  </div>
+</div>
+
+<!-- ── Drift banner ───────────────────────────────────────────────────── -->
+{% if comparison.drift_detected %}
+<div class="drift-banner">
+  ⚠️ &nbsp;<strong>Gradual drift detected.</strong>
+  Current pass rate ({{ "%.1f%%" | format(comparison.current_pass_rate * 100) }})
+  is below the {{ trend_labels | length }}-run moving average
+  ({{ "%.1f%%" | format(comparison.moving_avg_pass_rate * 100) }}).
+</div>
+{% endif %}
+
+<!-- ── Scorecard ──────────────────────────────────────────────────────── -->
+<section>
+  <h2>Scorecard</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">Pass Rate</div>
+      <div class="card-value {% if comparison.pass_rate_delta < -0.03 %}negative{% elif comparison.pass_rate_delta > 0 %}positive{% endif %}">
+        {{ "%.1f%%" | format(comparison.current_pass_rate * 100) }}
+      </div>
+      <div class="card-sub">
+        {% if comparison.baseline_run_id != "none" %}
+          {% if comparison.pass_rate_delta >= 0 %}
+            <span class="diff-positive">▲ +{{ "%.1f%%" | format(comparison.pass_rate_delta * 100) }}</span>
+          {% else %}
+            <span class="diff-negative">▼ {{ "%.1f%%" | format(comparison.pass_rate_delta * 100) }}</span>
+          {% endif %}
+          vs baseline
+        {% else %}
+          First run — no baseline
+        {% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Regressions</div>
+      <div class="card-value {% if comparison.regressions | length > 0 %}negative{% endif %}">
+        {{ comparison.regressions | length }}
+      </div>
+      <div class="card-sub">{{ comparison.improvements | length }} improvements</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Avg LLM Judge</div>
+      <div class="card-value">
+        {% if avg_judge is not none %}{{ "%.2f" | format(avg_judge) }}<span style="font-size:.9rem;color:var(--text-muted)">/5</span>{% else %}—{% endif %}
+      </div>
+      <div class="card-sub">Summary quality score</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Avg Embedding Sim</div>
+      <div class="card-value">
+        {% if avg_embedding is not none %}{{ "%.3f" | format(avg_embedding) }}{% else %}—{% endif %}
+      </div>
+      <div class="card-sub">Cosine, 0–1</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Avg Latency</div>
+      <div class="card-value">{{ "%.0f" | format(run.avg_latency_ms) }}<span style="font-size:.9rem;color:var(--text-muted)">ms</span></div>
+      <div class="card-sub">Per classification</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Errors</div>
+      <div class="card-value {% if run.error_samples > 0 %}negative{% endif %}">{{ run.error_samples }}</div>
+      <div class="card-sub">of {{ run.total_samples }} samples</div>
+    </div>
+    {% if comparison.moving_avg_pass_rate is not none %}
+    <div class="card">
+      <div class="card-label">{{ trend_labels | length }}-Run Avg</div>
+      <div class="card-value">{{ "%.1f%%" | format(comparison.moving_avg_pass_rate * 100) }}</div>
+      <div class="card-sub {% if comparison.drift_detected %}negative{% endif %}">
+        {% if comparison.drift_detected %}Drift detected{% else %}Stable{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ── Trend Chart ────────────────────────────────────────────────────── -->
+{% if trend_labels %}
+<section>
+  <h2>Pass Rate Trend</h2>
+  <div class="chart-wrap">
+    <canvas id="trendChart"></canvas>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Regressions ───────────────────────────────────────────────────── -->
+<section>
+  <h2>Regressions <span style="color:var(--critical);font-size:.9em">({{ comparison.regressions | length }})</span></h2>
+  {% if comparison.regressions %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Sample ID</th>
+          <th>Difficulty</th>
+          <th>Expected</th>
+          <th>Baseline Pred</th>
+          <th>Current Pred</th>
+          <th>Score Δ</th>
+          <th>Tags</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in comparison.regressions %}
+        <tr>
+          <td><code>{{ r.sample_id }}</code></td>
+          <td>{{ r.difficulty }}</td>
+          <td><span class="pill pill-pass">{{ r.expected_category.value }}</span></td>
+          <td><span class="pill {% if r.baseline_category_match %}pill-pass{% else %}pill-fail{% endif %}">{{ r.baseline_predicted.value }}</span></td>
+          <td><span class="pill pill-fail">{{ r.current_predicted.value }}</span></td>
+          <td>
+            {% if r.score_delta is not none %}
+              <span class="diff-negative">{{ "%.2f" | format(r.score_delta) }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>{% for t in r.tags[:3] %}<span class="tag">{{ t }}</span>{% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="no-data">No regressions detected ✓</p>
+  {% endif %}
+</section>
+
+<!-- ── Improvements ──────────────────────────────────────────────────── -->
+{% if comparison.improvements %}
+<section>
+  <h2>Improvements <span style="color:var(--pass);font-size:.9em">({{ comparison.improvements | length }})</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Sample ID</th><th>Expected</th><th>Baseline Pred</th><th>Current Pred</th><th>Score Δ</th></tr>
+      </thead>
+      <tbody>
+      {% for i in comparison.improvements %}
+        <tr>
+          <td><code>{{ i.sample_id }}</code></td>
+          <td><span class="pill pill-pass">{{ i.expected_category.value }}</span></td>
+          <td><span class="pill pill-fail">{{ i.baseline_predicted.value }}</span></td>
+          <td><span class="pill pill-pass">{{ i.current_predicted.value }}</span></td>
+          <td>{% if i.score_delta is not none %}<span class="diff-positive">+{{ "%.2f" | format(i.score_delta) }}</span>{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Full sample breakdown ─────────────────────────────────────────── -->
+<section>
+  <h2>Sample Breakdown</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Sample ID</th>
+          <th>Difficulty</th>
+          <th>Expected</th>
+          <th>Predicted</th>
+          <th>Match</th>
+          <th>Judge</th>
+          <th>Embed</th>
+          <th>Latency (ms)</th>
+          <th>Retries</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in run.sample_scores | sort(attribute="sample_id") %}
+        <tr>
+          <td><code>{{ s.sample_id }}</code></td>
+          <td>{{ s.expected_difficulty }}</td>
+          <td>{{ s.expected_category.value }}</td>
+          <td {% if not s.category_match and not s.is_error %}style="color:var(--critical)"{% endif %}>
+            {{ s.predicted_category.value if not s.is_error else "ERROR" }}
+          </td>
+          <td>
+            {% if s.is_error %}
+              <span class="pill pill-warn">ERR</span>
+            {% elif s.category_match %}
+              <span class="pill pill-pass">✓</span>
+            {% else %}
+              <span class="pill pill-fail">✗</span>
+            {% endif %}
+          </td>
+          <td>{{ "%.1f" | format(s.llm_judge_score) if s.llm_judge_score is not none else "—" }}</td>
+          <td>{{ "%.3f" | format(s.embedding_similarity) if s.embedding_similarity is not none else "—" }}</td>
+          <td>{{ "%.0f" | format(s.latency_ms) }}</td>
+          <td>{{ s.parse_retries }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>Generated by Model Regression Detection System &nbsp;·&nbsp; Run {{ run.run_id }}</footer>
+
+{% if trend_labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById("trendChart").getContext("2d");
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: {{ trend_labels | tojson }},
+      datasets: [
+        {
+          label: "Pass Rate",
+          data: {{ trend_values | tojson }},
+          borderColor: "#818cf8",
+          backgroundColor: "rgba(129,140,248,0.08)",
+          tension: 0.35,
+          fill: true,
+          pointRadius: 4,
+          pointBackgroundColor: "#818cf8",
+        },
+        {% if comparison.moving_avg_pass_rate is not none %}
+        {
+          label: "Moving Avg",
+          data: Array({{ trend_labels | length }}).fill({{ comparison.moving_avg_pass_rate }}),
+          borderColor: "#f59e0b",
+          borderDash: [6, 3],
+          pointRadius: 0,
+          tension: 0,
+        },
+        {% endif %}
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 0, max: 1,
+          ticks: {
+            color: "#94a3b8",
+            callback: v => (v * 100).toFixed(0) + "%"
+          },
+          grid: { color: "#2e3148" }
+        },
+        x: { ticks: { color: "#94a3b8" }, grid: { color: "#2e3148" } }
+      },
+      plugins: {
+        legend: { labels: { color: "#e2e8f0" } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.dataset.label + ": " + (ctx.parsed.y * 100).toFixed(1) + "%"
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+
+</body>
+</html>

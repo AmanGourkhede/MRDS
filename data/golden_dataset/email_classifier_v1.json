@@ -1,0 +1,820 @@
+{
+  "version": "1.0.0",
+  "feature": "email_classifier",
+  "description": "Baseline golden dataset for the email classifier. 60 samples across 4 categories and 3 difficulty levels. Includes edge cases: typos, sarcasm, ambiguous intent, short/long emails, mixed language, and aggressive tone.",
+  "created_at": "2026-06-19T00:00:00",
+  "samples": [
+    {
+      "id": "b-easy-001",
+      "dataset_version": "1.0.0",
+      "email_text": "Hi, I just noticed that my credit card was charged twice for my June subscription. I only authorized one payment of $29.99. Please refund the duplicate charge as soon as possible.",
+      "expected_category": "billing",
+      "expected_summary": "Customer was double-charged for their June subscription and is requesting a refund of the duplicate $29.99 payment.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "refund",
+        "duplicate_charge"
+      ],
+      "notes": "Classic billing case. Any capable model should get this."
+    },
+    {
+      "id": "b-easy-002",
+      "dataset_version": "1.0.0",
+      "email_text": "Hello, I would like to upgrade my plan from Basic to Pro. What is the price difference and will I be charged immediately or at the next billing cycle?",
+      "expected_category": "billing",
+      "expected_summary": "Customer wants to upgrade their plan and is asking about the pricing and when the charge will occur.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "upgrade",
+        "pricing"
+      ],
+      "notes": "Proactive billing inquiry, not a complaint."
+    },
+    {
+      "id": "b-easy-003",
+      "dataset_version": "1.0.0",
+      "email_text": "I cancelled my subscription two weeks ago but I was still charged this month. This is unacceptable. Please cancel the charge and confirm my account has been fully closed.",
+      "expected_category": "billing",
+      "expected_summary": "Customer was charged after cancelling their subscription and wants a refund and account closure confirmation.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "cancellation",
+        "refund",
+        "aggressive"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "b-easy-004",
+      "dataset_version": "1.0.0",
+      "email_text": "Can you please send me an invoice for my purchase on May 15th? I need it for my company expense report.",
+      "expected_category": "billing",
+      "expected_summary": "Customer needs an invoice for a May 15th purchase for expense reporting purposes.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "invoice"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "b-easy-005",
+      "dataset_version": "1.0.0",
+      "email_text": "I am trying to update my payment method but the website won't accept my new Visa card. The old card expired last month. How do I fix this?",
+      "expected_category": "billing",
+      "expected_summary": "Customer cannot update their payment method after their old card expired and is requesting help.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "payment_method"
+      ],
+      "notes": "Could be confused with technical but root cause is billing."
+    },
+    {
+      "id": "b-easy-006",
+      "dataset_version": "1.0.0",
+      "email_text": "Hi there, what payment methods do you accept? I don't have a credit card and was wondering if you take PayPal or bank transfers.",
+      "expected_category": "billing",
+      "expected_summary": "Customer is asking which payment methods are accepted, specifically PayPal and bank transfers.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "payment_method",
+        "inquiry"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "b-easy-007",
+      "dataset_version": "1.0.0",
+      "email_text": "I was offered a 20% discount when I signed up but my first invoice shows the full price. The promo code I used was WELCOME20. Can you apply the discount retroactively?",
+      "expected_category": "billing",
+      "expected_summary": "Customer's promo code discount was not applied to their first invoice and they want it corrected.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "discount",
+        "promo_code"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "b-easy-008",
+      "dataset_version": "1.0.0",
+      "email_text": "Do you offer annual billing? I'd like to pay for the whole year upfront if there's a discount involved.",
+      "expected_category": "billing",
+      "expected_summary": "Customer is inquiring about annual billing options and potential discounts.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "inquiry",
+        "pricing"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "b-easy-009",
+      "dataset_version": "1.0.0",
+      "email_text": "My company is tax-exempt. How do I make sure future invoices don't include sales tax? We have a valid exemption certificate.",
+      "expected_category": "billing",
+      "expected_summary": "Customer needs to apply their tax-exempt status to prevent sales tax on future invoices.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "tax",
+        "invoice"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "b-easy-010",
+      "dataset_version": "1.0.0",
+      "email_text": "I believe I am on the wrong pricing plan. I only have 2 users but I seem to be paying for the 10-user tier. Please check my account and adjust the price.",
+      "expected_category": "billing",
+      "expected_summary": "Customer believes they are being overcharged for their current plan and wants a pricing correction.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "pricing",
+        "overcharge"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "b-med-001",
+      "dataset_version": "1.0.0",
+      "email_text": "My account got suspended yesterday and when I tried to log back in it said my payment had failed. I updated my card but the account is still locked. What's going on?",
+      "expected_category": "billing",
+      "expected_summary": "Customer's account was suspended due to a failed payment; they have updated their card but the account remains locked.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "account_lock",
+        "payment_failure",
+        "mixed_intent"
+      ],
+      "notes": "Mentions account access but ROOT cause is billing. Tests if model prioritises intent."
+    },
+    {
+      "id": "b-med-002",
+      "dataset_version": "1.0.0",
+      "email_text": "i was chearged 3 times this month!!! please hlp me asap my bank is alredy calling me about it",
+      "expected_category": "billing",
+      "expected_summary": "Customer reports being charged three times in one month and needs urgent assistance.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "typos",
+        "aggressive",
+        "triple_charge"
+      ],
+      "notes": "Typos and urgency — tests robustness to noisy input."
+    },
+    {
+      "id": "b-med-003",
+      "dataset_version": "1.0.0",
+      "email_text": "Ich wurde doppelt abgerechnet. Bitte erstatten Sie den Betrag. Meine Bestellnummer ist #88291.",
+      "expected_category": "billing",
+      "expected_summary": "German-language customer reports a duplicate charge and requests a refund for order #88291.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "multilingual",
+        "refund",
+        "german"
+      ],
+      "notes": "German email. Tests language robustness. Translation: 'I was charged twice. Please refund the amount. My order number is #88291.'"
+    },
+    {
+      "id": "b-med-004",
+      "dataset_version": "1.0.0",
+      "email_text": "Oh wow, fantastic. Another month, another surprise charge I didn't ask for. Really loving the service. Can someone explain why I keep getting billed for features I've never used?",
+      "expected_category": "billing",
+      "expected_summary": "Sarcastic customer is being repeatedly charged for unused features and wants an explanation.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "sarcasm",
+        "unexpected_charge"
+      ],
+      "notes": "Sarcasm — 'Really loving the service' is negative. Tests sentiment parsing."
+    },
+    {
+      "id": "b-med-005",
+      "dataset_version": "1.0.0",
+      "email_text": "Refund.",
+      "expected_category": "billing",
+      "expected_summary": "Customer is requesting a refund with no additional context provided.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "short",
+        "ambiguous"
+      ],
+      "notes": "Extremely terse. Only one word but intent is billing. Hard to summarise."
+    },
+    {
+      "id": "t-easy-001",
+      "dataset_version": "1.0.0",
+      "email_text": "Your API has been returning HTTP 500 errors since approximately 9 AM this morning. Every POST to /api/v2/orders fails with 'Internal Server Error'. Our production system is down. Please escalate.",
+      "expected_category": "technical",
+      "expected_summary": "Customer's production system is down due to HTTP 500 errors on the POST /api/v2/orders endpoint since 9 AM.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "api",
+        "outage",
+        "production_down",
+        "urgent"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-002",
+      "dataset_version": "1.0.0",
+      "email_text": "The mobile app crashes every time I try to open the reports tab. I'm on iOS 17.4.1, iPhone 15 Pro. This started after the update you pushed last Tuesday.",
+      "expected_category": "technical",
+      "expected_summary": "Customer's mobile app crashes on iOS 17 when opening the reports tab, starting after a recent update.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "crash",
+        "mobile",
+        "regression"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-003",
+      "dataset_version": "1.0.0",
+      "email_text": "Hi, I'm trying to integrate your webhook but the signature validation keeps failing even though I'm using the exact secret key from my dashboard. Here's my code: `hmac.new(secret, payload, sha256)`. What am I doing wrong?",
+      "expected_category": "technical",
+      "expected_summary": "Customer's webhook signature validation is failing despite using the correct secret key from their dashboard.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "api",
+        "integration",
+        "webhook"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-004",
+      "dataset_version": "1.0.0",
+      "email_text": "The CSV export feature is broken. When I click Export, I get an empty file. I need this data for a client presentation tomorrow morning.",
+      "expected_category": "technical",
+      "expected_summary": "Customer's CSV export produces an empty file and they urgently need the data for a client presentation.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "bug",
+        "export",
+        "urgent"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-005",
+      "dataset_version": "1.0.0",
+      "email_text": "We are seeing extreme slowness on the dashboard — pages are taking 30+ seconds to load. Our team in three offices is all affected. Is there a known outage?",
+      "expected_category": "technical",
+      "expected_summary": "Customer is experiencing extreme dashboard slowness affecting multiple offices and is asking if there is a known outage.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "performance",
+        "outage"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-006",
+      "dataset_version": "1.0.0",
+      "email_text": "Error message I keep seeing: 'ECONNREFUSED 127.0.0.1:5432'. I've followed the Docker setup guide exactly. Nothing works.",
+      "expected_category": "technical",
+      "expected_summary": "Customer is getting a database connection refused error during Docker setup despite following the official guide.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "docker",
+        "database",
+        "setup"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-007",
+      "dataset_version": "1.0.0",
+      "email_text": "Two-factor authentication isn't working. I scan the QR code in Google Authenticator, but the 6-digit codes it generates are always rejected. I've tried resetting it three times.",
+      "expected_category": "technical",
+      "expected_summary": "Customer's two-factor authentication codes are consistently rejected despite multiple reset attempts.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "2fa",
+        "authentication"
+      ],
+      "notes": "Could be mistaken for account but this is a product bug."
+    },
+    {
+      "id": "t-easy-008",
+      "dataset_version": "1.0.0",
+      "email_text": "The email notification system stopped working for our team. We used to get alerts when a new order came in, but nobody has received any notification emails for the past 3 days.",
+      "expected_category": "technical",
+      "expected_summary": "Customer reports that order notification emails have stopped being sent to their team over the past three days.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "notifications",
+        "email",
+        "bug"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-009",
+      "dataset_version": "1.0.0",
+      "email_text": "Your Python SDK throws a `TypeError: argument of type NoneType is not iterable` when I call `client.search(query=None)`. This should raise a proper validation error, not crash.",
+      "expected_category": "technical",
+      "expected_summary": "Customer found a bug in the Python SDK where passing None to the search method throws an unhandled TypeError.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "sdk",
+        "bug",
+        "developer"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-easy-010",
+      "dataset_version": "1.0.0",
+      "email_text": "The dark mode option I enabled last week has disappeared from the settings panel after today's update. How do I get it back?",
+      "expected_category": "technical",
+      "expected_summary": "A previously enabled dark mode option disappeared from the settings panel after a recent update.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "ui",
+        "regression",
+        "settings"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "t-med-001",
+      "dataset_version": "1.0.0",
+      "email_text": "Everything broke after your latest update. I hate this product. Fix it.",
+      "expected_category": "technical",
+      "expected_summary": "Customer reports that a recent product update broke their experience and demands a fix.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "short",
+        "aggressive",
+        "vague"
+      ],
+      "notes": "Vague but implies a product bug. Tests that model doesn't classify as 'general' just because it's emotional."
+    },
+    {
+      "id": "t-med-002",
+      "dataset_version": "1.0.0",
+      "email_text": "buton dosnt work on checkout pge. i click it nothing hapens. using chrome on windows. plz fix fast",
+      "expected_category": "technical",
+      "expected_summary": "Customer reports the checkout button is unresponsive in Chrome on Windows.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "typos",
+        "bug",
+        "checkout"
+      ],
+      "notes": "Heavy typos. Clear technical intent underneath the noise."
+    },
+    {
+      "id": "t-med-003",
+      "dataset_version": "1.0.0",
+      "email_text": "I think there might be an issue with how your system calculates totals. My order shows $120 but when I add up the individual items it's only $95. Is this a tax thing or a bug?",
+      "expected_category": "technical",
+      "expected_summary": "Customer noticed a discrepancy between their order total and the sum of individual items, questioning if it is a bug.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "ambiguous",
+        "billing",
+        "mixed_intent"
+      ],
+      "notes": "Genuinely ambiguous — could be billing or a calculation bug. Expected: technical (the customer suspects a bug). Track model disagreement rate on this one."
+    },
+    {
+      "id": "t-med-004",
+      "dataset_version": "1.0.0",
+      "email_text": "Hola, la aplicación no carga los datos en la sección de informes. Aparece un círculo girando durante minutos. Por favor ayúdenme.",
+      "expected_category": "technical",
+      "expected_summary": "Spanish-language customer reports that the reports section shows an infinite loading spinner and requests help.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "multilingual",
+        "spanish",
+        "bug",
+        "performance"
+      ],
+      "notes": "Spanish. Translation: 'Hello, the app doesn't load data in the reports section. A spinning circle appears for minutes. Please help me.'"
+    },
+    {
+      "id": "t-med-005",
+      "dataset_version": "1.0.0",
+      "email_text": "Is your service down right now? I can't access anything.",
+      "expected_category": "technical",
+      "expected_summary": "Customer cannot access the service and is asking whether there is an ongoing outage.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "outage",
+        "short",
+        "ambiguous"
+      ],
+      "notes": "Short but clearly technical. 'I can't access anything' = product issue."
+    },
+    {
+      "id": "a-easy-001",
+      "dataset_version": "1.0.0",
+      "email_text": "Hi, I forgot my password and clicked 'Forgot Password' but the reset email never arrived. I've checked my spam folder. Please help me regain access to my account.",
+      "expected_category": "account",
+      "expected_summary": "Customer cannot reset their password because the reset email is not being received.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "password_reset"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-easy-002",
+      "dataset_version": "1.0.0",
+      "email_text": "I need to change the email address associated with my account from john.old@company.com to john.new@company.com. How do I do this?",
+      "expected_category": "account",
+      "expected_summary": "Customer wants to update the email address on their account to a new address.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "profile_update",
+        "email_change"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-easy-003",
+      "dataset_version": "1.0.0",
+      "email_text": "I'd like to delete my account and all associated data permanently. Please confirm what the process is and how long it takes.",
+      "expected_category": "account",
+      "expected_summary": "Customer wants to permanently delete their account and all associated data.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "account_deletion",
+        "gdpr"
+      ],
+      "notes": "GDPR-adjacent. In a real system this note would link to the data deletion SLA."
+    },
+    {
+      "id": "a-easy-004",
+      "dataset_version": "1.0.0",
+      "email_text": "How do I add a second admin user to my team account? I want my colleague Sarah to have full admin access.",
+      "expected_category": "account",
+      "expected_summary": "Customer wants to add a second admin user to their team account.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "team_management",
+        "permissions"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-easy-005",
+      "dataset_version": "1.0.0",
+      "email_text": "I think my account was hacked. I received a notification about a login from a city I've never been to. Please lock my account immediately and help me secure it.",
+      "expected_category": "account",
+      "expected_summary": "Customer suspects their account has been compromised after a suspicious login notification and wants it locked.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "security",
+        "hacked",
+        "urgent"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-easy-006",
+      "dataset_version": "1.0.0",
+      "email_text": "I'm trying to log in but keep getting 'Invalid credentials' even though I'm 100% sure my password is correct. I haven't changed it. What's happening?",
+      "expected_category": "account",
+      "expected_summary": "Customer is locked out despite using the correct credentials and is seeking help to regain login access.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "login",
+        "locked_out"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-easy-007",
+      "dataset_version": "1.0.0",
+      "email_text": "Can I transfer my account and all its data to a new owner? I'm selling my business and the new owner wants to continue the subscription.",
+      "expected_category": "account",
+      "expected_summary": "Customer wants to transfer their account to a new owner as part of a business sale.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "account_transfer",
+        "ownership"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-easy-008",
+      "dataset_version": "1.0.0",
+      "email_text": "I've set up SSO with Okta for my organisation but users are getting a SAML assertion error. The error is: 'audience restriction mismatch'. Our IT team is stuck.",
+      "expected_category": "account",
+      "expected_summary": "Customer's Okta SSO integration is failing with a SAML audience restriction mismatch error.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "sso",
+        "saml",
+        "enterprise"
+      ],
+      "notes": "SSO is account-level config, not a product bug — hence account."
+    },
+    {
+      "id": "a-easy-009",
+      "dataset_version": "1.0.0",
+      "email_text": "I accidentally removed a team member and now they can't access their projects. Can you restore their access? Their email is alice@example.com.",
+      "expected_category": "account",
+      "expected_summary": "Customer accidentally removed a team member and needs their access restored.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "team_management",
+        "restore_access"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-easy-010",
+      "dataset_version": "1.0.0",
+      "email_text": "How do I enable SCIM provisioning for my enterprise account? I want to sync users automatically from our directory.",
+      "expected_category": "account",
+      "expected_summary": "Customer wants to set up SCIM provisioning for automated user sync on their enterprise account.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "enterprise",
+        "scim",
+        "provisioning"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "a-med-001",
+      "dataset_version": "1.0.0",
+      "email_text": "i cant login. help",
+      "expected_category": "account",
+      "expected_summary": "Customer is unable to log into their account and needs assistance.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "short",
+        "login",
+        "terse"
+      ],
+      "notes": "Minimal information. Tests that the model doesn't over-classify to 'general' due to brevity."
+    },
+    {
+      "id": "a-med-002",
+      "dataset_version": "1.0.0",
+      "email_text": "My acccount wont let me signin and it says my subscrition has expird even thogh i just paid!! Is this a bill problem or account problem?",
+      "expected_category": "account",
+      "expected_summary": "Customer is locked out with an expired subscription message despite a recent payment.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "typos",
+        "mixed_intent",
+        "login"
+      ],
+      "notes": "Mixed intent + typos. Billing is the cause but account access is the symptom — classify by the customer's immediate problem: account."
+    },
+    {
+      "id": "a-med-003",
+      "dataset_version": "1.0.0",
+      "email_text": "Please close my account. I don't want to receive any more emails from you ever again.",
+      "expected_category": "account",
+      "expected_summary": "Customer requests account closure and an end to all email communications.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "account_deletion",
+        "unsubscribe",
+        "aggressive"
+      ],
+      "notes": "Terse and emotional. Core request is account closure."
+    },
+    {
+      "id": "a-med-004",
+      "dataset_version": "1.0.0",
+      "email_text": "Bonjour, j'ai oublié mon mot de passe. Pouvez-vous m'envoyer un lien de réinitialisation ? Merci.",
+      "expected_category": "account",
+      "expected_summary": "French-language customer has forgotten their password and is requesting a reset link.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "multilingual",
+        "french",
+        "password_reset"
+      ],
+      "notes": "French. Translation: 'Hello, I forgot my password. Can you send me a reset link? Thank you.'"
+    },
+    {
+      "id": "a-med-005",
+      "dataset_version": "1.0.0",
+      "email_text": "Wow, great job locking me out of my account THREE DAYS before a critical product launch. I can't access any of my projects. Your support has been absolutely useless.",
+      "expected_category": "account",
+      "expected_summary": "Customer is furious about being locked out of their account at a critical time and criticises support quality.",
+      "expected_difficulty": "medium",
+      "tags": [
+        "aggressive",
+        "locked_out",
+        "sarcasm"
+      ],
+      "notes": "Highly emotional. Tests whether the model can extract the core issue (account lockout) through anger."
+    },
+    {
+      "id": "g-easy-001",
+      "dataset_version": "1.0.0",
+      "email_text": "Hi team, just wanted to say I absolutely love your product. The new dashboard update is amazing. Keep up the great work!",
+      "expected_category": "general",
+      "expected_summary": "Customer is sending positive feedback about the product and the recent dashboard update.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "positive_feedback",
+        "compliment"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-002",
+      "dataset_version": "1.0.0",
+      "email_text": "Would you consider adding a Zapier integration? It would be incredibly useful for automating our workflows without needing a developer.",
+      "expected_category": "general",
+      "expected_summary": "Customer is requesting a Zapier integration to enable no-code workflow automation.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "feature_request",
+        "integration"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-003",
+      "dataset_version": "1.0.0",
+      "email_text": "Hello, I'm a journalist writing a piece about AI-powered tools in the SMB market. Would someone from your team be available for a short interview?",
+      "expected_category": "general",
+      "expected_summary": "A journalist is requesting an interview with someone from the company for an article about AI tools.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "press",
+        "inquiry"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-004",
+      "dataset_version": "1.0.0",
+      "email_text": "Do you have an affiliate or referral programme? I run a newsletter with 50,000 subscribers and would love to recommend your product.",
+      "expected_category": "general",
+      "expected_summary": "Newsletter creator with a large audience is inquiring about an affiliate or referral programme.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "partnership",
+        "inquiry"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-005",
+      "dataset_version": "1.0.0",
+      "email_text": "What are your support hours? I'm based in Australia (AEST) and need to know when I can reach a live agent.",
+      "expected_category": "general",
+      "expected_summary": "Customer based in Australia is asking about live support availability hours in their timezone.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "support_hours",
+        "inquiry"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-006",
+      "dataset_version": "1.0.0",
+      "email_text": "Hi, I'm evaluating your tool for my company. Could you send me a security whitepaper or SOC 2 report? Our IT team requires it before we can approve any new software.",
+      "expected_category": "general",
+      "expected_summary": "Prospective customer needs a security whitepaper or SOC 2 report for their IT approval process.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "sales",
+        "security",
+        "compliance"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-007",
+      "dataset_version": "1.0.0",
+      "email_text": "Is there a public roadmap where I can see what features are coming next? I want to see if the things I need are already planned.",
+      "expected_category": "general",
+      "expected_summary": "Customer is asking whether a public product roadmap is available.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "inquiry",
+        "roadmap"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-008",
+      "dataset_version": "1.0.0",
+      "email_text": "Thank you for the quick resolution on my last ticket. Your support rep, Maria, was incredibly helpful and patient. Please pass on my thanks.",
+      "expected_category": "general",
+      "expected_summary": "Customer is sending praise for a support representative named Maria who resolved their previous ticket.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "positive_feedback",
+        "compliment"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-easy-009",
+      "dataset_version": "1.0.0",
+      "email_text": "Do you offer student or non-profit discounts? I work for a registered charity and we can't afford the standard pricing.",
+      "expected_category": "general",
+      "expected_summary": "A charity worker is asking whether non-profit discounts are available given their budget constraints.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "pricing_inquiry",
+        "non_profit"
+      ],
+      "notes": "Pricing inquiry but not a billing issue — they don't have an account yet. General."
+    },
+    {
+      "id": "g-easy-010",
+      "dataset_version": "1.0.0",
+      "email_text": "Just checking in — is there a community forum or Slack group where users share tips and templates? I'd love to learn from other users.",
+      "expected_category": "general",
+      "expected_summary": "Customer is asking if there is a community forum or Slack group for user knowledge sharing.",
+      "expected_difficulty": "easy",
+      "tags": [
+        "community",
+        "inquiry"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "g-hard-001",
+      "dataset_version": "1.0.0",
+      "email_text": "Hi",
+      "expected_category": "general",
+      "expected_summary": "Customer sent a greeting with no additional context or request.",
+      "expected_difficulty": "hard",
+      "tags": [
+        "edge_case",
+        "short",
+        "no_content"
+      ],
+      "notes": "Absolute minimum content. Model must default gracefully. No billing/technical/account signal."
+    },
+    {
+      "id": "g-hard-002",
+      "dataset_version": "1.0.0",
+      "email_text": "Unsubscribe.",
+      "expected_category": "general",
+      "expected_summary": "Customer wants to unsubscribe from communications.",
+      "expected_difficulty": "hard",
+      "tags": [
+        "short",
+        "edge_case",
+        "unsubscribe"
+      ],
+      "notes": "Could be confused with account deletion. It's a general opt-out request, not an account action."
+    },
+    {
+      "id": "g-hard-003",
+      "dataset_version": "1.0.0",
+      "email_text": "Your product is a complete disaster. The billing is wrong, I can't log in, the app crashes, and nobody on your team responds. I'm done. Cancel everything.",
+      "expected_category": "general",
+      "expected_summary": "Highly frustrated customer is experiencing billing, login, and app issues simultaneously and demands everything be cancelled.",
+      "expected_difficulty": "hard",
+      "tags": [
+        "edge_case",
+        "multi_issue",
+        "aggressive",
+        "ambiguous"
+      ],
+      "notes": "The hardest case: explicitly mentions billing, account, AND technical issues. Model must pick ONE. We label general because the primary action requested is cancellation/complaint, not a specific fix. Track disagreement rate."
+    },
+    {
+      "id": "g-hard-004",
+      "dataset_version": "1.0.0",
+      "email_text": "So I 'accidentally' clicked the delete button and 'somehow' all my data vanished. Totally my fault, I'm sure. Not like your UI has a confirm dialog or anything.",
+      "expected_category": "general",
+      "expected_summary": "Sarcastic customer lost their data after clicking delete and is implying the UI lacks a proper confirmation dialog.",
+      "expected_difficulty": "hard",
+      "tags": [
+        "sarcasm",
+        "edge_case",
+        "ui_feedback"
+      ],
+      "notes": "Deep sarcasm — 'totally my fault' means the opposite. Could be technical (UI bug) or general (feedback). Labelled general as no data recovery request is made."
+    },
+    {
+      "id": "g-hard-005",
+      "dataset_version": "1.0.0",
+      "email_text": "404 error on your pricing page lol. Might want to fix that before trying to sell people things 😂",
+      "expected_category": "general",
+      "expected_summary": "Customer found a 404 error on the pricing page and is informally reporting it.",
+      "expected_difficulty": "hard",
+      "tags": [
+        "edge_case",
+        "informal",
+        "sarcasm",
+        "bug_report"
+      ],
+      "notes": "Casual tone with an emoji. Could be technical (broken page) but the customer isn't affected — they're reporting a website issue informally. Labelled general/feedback."
+    }
+  ]
+}
